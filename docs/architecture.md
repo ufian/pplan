@@ -16,6 +16,7 @@ The source of truth is a SQLite plan, not Telegram messages, model output, or Go
 | `ai_server.py` | Private Compose service holding only Codex authentication |
 | `telegram.py` | User authorization, conversational context, previews, buttons, polling, reply outbox |
 | `calendar.py` | OAuth, dedicated Google calendar, stable event projection, retryable caching |
+| `screen.py` | Optional read-only, token-protected LAN feed of weekly assignments for a desk screen |
 | `calendar_image.py` | PNG calendar with aspect-limited month columns, before/after color halves, and special-event frames |
 | `cli.py` | Setup, offline demo, diagnostics, bot runner, Calendar administration |
 | `feedback.py` | Operator improvement queue, chat-driven status transitions, completion notifications |

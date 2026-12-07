@@ -1,0 +1,34 @@
+# Opt in with COMPOSE_FILE=compose.yaml:...:compose.screen.yaml and PPLAN_SCREEN_BIND=<NAS LAN address>.
+# Without PPLAN_SCREEN_BIND the feed is reachable only from the NAS itself.
+services:
+  screen:
+    image: pplan:local
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    command: [python, -m, pplan.screen]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:mode=1777,size=8m"]
+    ports: ["${PPLAN_SCREEN_BIND:-127.0.0.1}:8090:8090"]
+    environment:
+      PPLAN_SCREEN_TOKEN_FILE: /run/secrets/screen_token
+    secrets: [screen_token]
+    volumes:
+      - ./config.json:/config/config.json:ro
+      # The database connection is read-only; WAL readers still need write access to the shared-memory file.
+      - ./data/bot:/data
+      - ./pplan:/app/pplan:ro
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+secrets:
+  screen_token:
+    file: ./secrets/screen_token

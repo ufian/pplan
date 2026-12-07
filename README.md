@@ -54,7 +54,7 @@ docker compose up -d
 docker compose ps
 ```
 
-The interactive calendar opens with the **Calendar** menu button or `/calendar`. See [Mini App deployment](docs/miniapp.md) for its NAS-to-public-proxy architecture.
+The interactive calendar opens with the **Calendar** menu button or `/calendar`. See [Mini App deployment](docs/miniapp.md) for its NAS-to-public-proxy architecture. A desk screen on the home network can read the weekly calendar from the optional token-protected [screen feed](docs/screen.md).
 
 Commands: `/start`, `/help`, `/whoami`, `/calendar`, `/schedule`, `/requests`, `/status`. An explicit fallback bypasses AI and remains usable when the subscription is unavailable:
 
