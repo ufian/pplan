@@ -14,11 +14,12 @@ from pplan.colors import plan_parent_palette
 from pplan.core import Config, Plan, PlanError, Store
 
 DEFAULT_WEEKS, MAX_WEEKS = 6, 12
+EVENT_DAYS = 20  # upcoming special events are listed with their titles
 MIN_TOKEN_LENGTH = 32
 
 
 def screen_calendar(plan, weeks=DEFAULT_WEEKS):
-    """Whole weeks starting with today's Monday; special events carry only their colors, never text."""
+    """Whole weeks starting with today's Monday. Day cells carry event colors only; titles go only to the upcoming list."""
     if type(weeks) is not int or not 1 <= weeks <= MAX_WEEKS:
         raise PlanError(f"Choose between 1 and {MAX_WEEKS} weeks.")
     today = plan.today()
@@ -26,6 +27,9 @@ def screen_calendar(plan, weeks=DEFAULT_WEEKS):
     last = first + timedelta(days=weeks * 7 - 1)
     events = plan.special_events(first, last)
     anchor, children = plan.config.anchor_date, plan.config.children
+    upcoming = sorted(({key: e[key] for key in ("start", "end", "title", "color")}
+                       for e in plan.special_events(today, today + timedelta(days=EVENT_DAYS - 1))),
+                      key=lambda e: (e["start"], e["end"], e["title"]))
     days = []
     for offset in range(weeks * 7):
         day = first + timedelta(days=offset)
@@ -37,7 +41,7 @@ def screen_calendar(plan, weeks=DEFAULT_WEEKS):
     return {"today": today.isoformat(), "timezone": plan.config.timezone, "weeks": weeks,
             "parents": plan.config.parents, "children": children,
             "parent_colors": {p: c["color"] for p, c in plan_parent_palette(plan).items()},
-            "handover_confirmed": plan.config.handover_confirmed, "days": days}
+            "handover_confirmed": plan.config.handover_confirmed, "days": days, "upcoming_events": upcoming}
 
 
 def make_handler(config, database, token):

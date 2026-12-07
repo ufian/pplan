@@ -29,14 +29,19 @@ class ScreenTests(Fixture):
         target = next(d for d in screen_calendar(self.plan, 3)["days"] if d["date"] == "2026-11-23")
         self.assertEqual(target["after"], {"c1": "p2", "c2": "p1"})
 
-    def test_events_expose_colors_only(self):
+    def test_titles_only_in_the_upcoming_list_and_never_descriptions(self):
         self.plan.add_special(42, date(2026, 11, 23), date(2026, 11, 24), "Private title")
+        self.plan.add_special(42, date(2026, 12, 20), date(2026, 12, 20), "Too far")
         data = screen_calendar(self.plan, 2)
-        text = json.dumps(data)
-        self.assertNotIn("Private title", text)
         marked = [d["date"] for d in data["days"] if d["events"]]
         self.assertEqual(marked, ["2026-11-23", "2026-11-24"])
         self.assertTrue(data["days"][8]["events"][0].startswith("#"))
+        self.assertNotIn("title", json.dumps(data["days"]))
+        self.assertEqual(len(data["upcoming_events"]), 1)
+        event = data["upcoming_events"][0]
+        self.assertEqual((event["start"], event["end"], event["title"]), ("2026-11-23", "2026-11-24", "Private title"))
+        self.assertEqual(set(event), {"start", "end", "title", "color"})
+        self.assertNotIn("description", json.dumps(data))
         self.assertEqual(set(data["parent_colors"]), {"p1", "p2"})
 
     def test_invalid_week_counts(self):

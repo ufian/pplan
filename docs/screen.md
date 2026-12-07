@@ -13,13 +13,14 @@ Returns JSON for whole weeks that start on this week's Monday (`weeks` is 1-12, 
 
 - `today`, `timezone`, `weeks`, `handover_confirmed`;
 - `parents` and `children` (ID to display name), and `parent_colors` (ID to `#rrggbb`);
-- `days`: for each date, `before` and `after` mapping every child to a parent ID or `null` before the plan starts, so a handover day can show two colors, and `events`, the colors of special events on that date. Event titles and descriptions are never included.
+- `days`: for each date, `before` and `after` mapping every child to a parent ID or `null` before the plan starts, so a handover day can show two colors, and `events`, the colors of special events on that date;
+- `upcoming_events`: special events that overlap the next 20 days, each with `start`, `end`, `title` and `color`. Descriptions are never included.
 
 `GET /health` returns `{"status": "ok"}` without a token and without family data. Every other path returns 404, and a missing or wrong token returns 401. Responses use `Cache-Control: no-store`; requests are not logged.
 
 ## Security
 
-The token is a shared secret, and the feed uses plain HTTP, so use it only on a network you trust. Anyone who has the token and a route to the port can read assignments, parent and child names, and event colors. The service opens the database read-only and cannot change anything.
+The token is a shared secret, and the feed uses plain HTTP, so use it only on a network you trust. Anyone who has the token and a route to the port can read assignments, parent and child names, and the titles of upcoming events. The service opens the database read-only and cannot change anything.
 
 The container is read-only, runs as UID 1000 without capabilities, and mounts the configuration read-only. It must write to the database directory only because SQLite readers in WAL mode need the shared-memory file; the connection itself is `mode=ro` with `query_only`.
 
